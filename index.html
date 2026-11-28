@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>잿빛 왕관의 연대기 - End of the Demise</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif; }
+    body { margin: 0; background: #121216; color: #e4e4e7; padding: 14px; max-width: 680px; margin: auto; }
+    h1, h2, h3, h4 { margin: 0 0 10px 0; color: #f4f4f5; }
+    .card { background: #1c1c24; border: 1px solid #2e2e3a; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button { background: #4f46e5; color: white; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px; }
+    button:hover { background: #4338ca; }
+    button.sec { background: #2e2e3a; color: #d4d4d8; }
+    button.danger { background: #dc2626; }
+    button.sm { padding: 5px 9px; font-size: 12px; }
+    input, select { background: #121216; color: white; border: 1px solid #3f3f46; padding: 10px; border-radius: 8px; font-size: 14px; width: 100%; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .tabs button { flex: 1; background: #272732; }
+    .tabs button.active { background: #4f46e5; }
+    .log { background: #0d0d10; border: 1px solid #272732; border-radius: 8px; padding: 10px; height: 150px; overflow-y: auto; font-size: 13px; line-height: 1.5; color: #a1a1aa; }
+    .badge { background: #2e2e3a; padding: 3px 8px; border-radius: 6px; font-size: 12px; color: #c4b5fd; }
+    .list-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #272732; }
+    .list-item:last-child { border-bottom: none; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div id="loginView" class="card" style="padding: 28px 20px;">
+    <h1 style="text-align:center;">👑 잿빛 왕관의 연대기</h1>
+    <p style="color:#a1a1aa; font-size:14px; text-align:center; margin-bottom:20px;">종말의 땅에서 동료와 팀을 이루고 왕좌를 차지하세요.</p>
+    <div style="margin-bottom:10px;"><input id="loginId" placeholder="사용할 아이디 입력 (영문/숫자 3자 이상)" /></div>
+    <div style="margin-bottom:14px;"><input id="loginPw" type="password" placeholder="비밀번호 입력 (4자 이상)" /></div>
+    <button id="btnDirectLogin" style="width:100%; font-size:16px; padding:12px;">모험 입장하기 (기존 계정 / 자동 가입)</button>
+    <p id="loginStatus" style="color:#f87171; font-size:13px; margin-top:10px; text-align:center;"></p>
+  </div>
+
+  <div id="createView" class="card hidden">
+    <h2>캐릭터 생성</h2>
+    <p style="font-size:13px; color:#a1a1aa;">친구들이 검색할 닉네임과 직업을 선택하세요.</p>
+    <div style="margin-bottom:10px;"><input id="inputNick" placeholder="닉네임 입력 (2~10자)" maxlength="10" /></div>
+    <div style="margin-bottom:14px;">
+      <select id="selectJob">
+        <option value="잿빛 기사">⚔️ 잿빛 기사 (공격 18 / 체력 130)</option>
+        <option value="종말의 술사">🔮 종말의 술사 (공격 24 / 체력 95)</option>
+        <option value="그림자 추적자">🗡️ 그림자 추적자 (공격 21 / 체력 110)</option>
+      </select>
+    </div>
+    <button id="btnCreateChar" style="width:100%;">모험 시작하기</button>
+  </div>
+
+  <div id="gameView" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;">
+        <div><strong id="myNick" style="font-size:17px;">-</strong> <span id="myJob" class="badge">-</span></div>
+        <button id="btnLogout" class="sec sm">로그아웃</button>
+      </div>
+      <div style="margin-top:8px; font-size:13px; color:#d4d4d8;">
+        Lv.<span id="myLv">1</span> | HP <span id="myHp">100</span>/<span id="myMaxHp">100</span> | 공격력 <span id="myAtk">10</span> | 랭킹점수 <strong id="myRating" style="color:#fbbf24;">1000</strong>점
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tabBtn active" data-tab="worldTab">🗺️ 오픈월드</button>
+      <button class="tabBtn" data-tab="partyTab">🛡️ 팀(파티)</button>
+      <button class="tabBtn" data-tab="friendTab">🤝 친구</button>
+      <button class="tabBtn" data-tab="rankTab">🏆 랭킹전</button>
+    </div>
+
+    <div id="worldTab" class="tabContent">
+      <div class="card">
+        <h3>현재 위치: <span id="curLocation" style="color:#818cf8;">잿빛 성문</span></h3>
+        <p id="locDesc" style="font-size:13px; color:#a1a1aa;">무너진 왕국의 입구입니다.</p>
+        <div class="row" style="margin-bottom:10px;">
+          <button class="sec sm moveBtn" data-loc="잿빛 성문">잿빛 성문</button>
+          <button class="sec sm moveBtn" data-loc="안개 낀 폐허">안개 낀 폐허</button>
+          <button class="sec sm moveBtn" data-loc="침묵의 숲">침묵의 숲</button>
+          <button class="sec sm moveBtn" data-loc="왕의 지하묘지">왕의 지하묘지</button>
+        </div>
+        <div class="row">
+          <button id="btnHunt">⚔️ 지역 몬스터 토벌</button>
+          <button id="btnRest" class="sec">⛺ 휴식 (체력 회복)</button>
+        </div>
+      </div>
+      <div class="card"><h3>이 지역의 모험가들</h3><div id="localPlayers" style="font-size:13px; color:#a1a1aa;">불러오는 중...</div></div>
+      <div class="card"><h3>모험 기록</h3><div id="battleLog" class="log">잿빛 왕관의 세계에 오신 것을 환영합니다.<br/></div></div>
+    </div>
+
+    <div id="partyTab" class="tabContent hidden">
+      <div class="card">
+        <h3>팀(파티) 관리</h3>
+        <div id="noPartyBox">
+          <p style="font-size:13px; color:#a1a1aa;">팀을 만들면 팀장과 함께 이동하고 보너스 공격력을 얻습니다.</p>
+          <div class="row"><input id="inputPartyName" placeholder="팀 이름 입력" style="flex:1;" /><button id="btnCreateParty">팀 창설</button></div>
+          <h4 style="margin-top:16px; margin-bottom:8px;">모집 중인 팀 목록</h4><div id="partyList"></div>
+        </div>
+        <div id="inPartyBox" class="hidden">
+          <p>소속 팀: <strong id="myPartyName" style="color:#34d399;">-</strong></p>
+          <p style="font-size:13px; color:#a1a1aa;">팀원이 있으면 사냥 시 공격력 +25% 협동 보너스가 적용됩니다!</p>
+          <div id="partyMembers" style="margin-bottom:12px;"></div>
+          <button id="btnLeaveParty" class="danger sm">팀 탈퇴하기</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="friendTab" class="tabContent hidden">
+      <div class="card"><h3>친구 추가</h3><div class="row"><input id="inputFriendNick" placeholder="친구 닉네임 입력" style="flex:1;" /><button id="btnAddFriend">요청 보내기</button></div></div>
+      <div class="card"><h3>받은 친구 요청</h3><div id="friendRequests" style="font-size:13px; color:#a1a1aa;">요청이 없습니다.</div></div>
+      <div class="card"><h3>내 친구 목록</h3><div id="friendList" style="font-size:13px; color:#a1a1aa;">등록된 친구가 없습니다.</div></div>
+    </div>
+
+    <div id="rankTab" class="tabContent hidden">
+      <div class="card"><h3>🏆 실시간 명예의 전당 & 랭킹전</h3><div id="rankList">불러오는 중...</div></div>
+    </div>
+  </div>
+
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
